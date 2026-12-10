@@ -931,7 +931,8 @@ function printNote() {
   if (odooUrl && form.value.id) {
     window.open(
       `${odooUrl}/report/pdf/editable_delivery_note.report_edn_delivery_note/${form.value.id}`,
-      '_blank'
+      '_blank',
+      'noopener,noreferrer'
     )
   }
 }

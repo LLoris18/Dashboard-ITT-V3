@@ -1380,7 +1380,7 @@
 
 <script setup>
 import { ref, reactive, computed, onMounted, watch } from 'vue'
-import * as XLSX from 'https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.mjs'
+import * as XLSX from 'xlsx'
 import { useAuthStore } from '@/stores/auth.js'
 import {
   getInvoiceLastNumber, createInvoicesOda,

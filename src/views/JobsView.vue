@@ -475,7 +475,7 @@
 
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
-import * as XLSX from 'https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.mjs'
+import * as XLSX from 'xlsx'
 import { useAuthStore } from '@/stores/auth.js'
 import {
   importJobExcel, fetchJobBatches, fetchJobRows,
@@ -593,7 +593,7 @@ async function parseAndImport(file) {
     showToast(`${result.imported} righe importate — batch "${result.batch_name}"`)
   } catch (err) {
     importError.value = err.message || 'Errore importazione'
-    showToast('' + (err.message || 'Errore importazione'), 'error')
+    showToast((err.message || 'Errore importazione'), 'error')
   } finally {
     importing.value = false; importStep.value = ''
     setTimeout(() => { importProgress.value = 0 }, 800)
@@ -654,7 +654,7 @@ async function runAction() {
     await loadPicking(parseInt(selectedBatch.value.id, 10))
     view.value = 'picking'
   } catch (err) {
-    showToast('' + (err.message || 'Errore esecuzione azione'), 'error')
+    showToast((err.message || 'Errore esecuzione azione'), 'error')
   } finally { runningAction.value = false }
 }
 

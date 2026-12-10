@@ -240,7 +240,9 @@
 
 <script setup>
 import { ref, computed, reactive, onMounted } from 'vue'
-import * as XLSX from 'https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.mjs'
+import * as XLSX from 'xlsx'
+import { jsPDF } from 'jspdf'
+import JsBarcode from 'jsbarcode'
 import { useAuthStore } from '@/stores/auth.js'
 import { importBom, fetchBom } from '@/api/odoo-service.js'
 
@@ -429,19 +431,12 @@ function formatDateTime(iso) {
 }
 
 // ============================================================================
-// PDF — Stampa BOM con codici a barre (jsPDF + JsBarcode via CDN)
+// PDF — Stampa BOM con codici a barre (jsPDF + JsBarcode)
 // ============================================================================
 
 async function printBomPdf(product) {
   pdfGenerating.value = product.codFinito
   try {
-    // Carica JsBarcode se non già presente
-    await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.5/JsBarcode.all.min.js')
-
-    // Carica jsPDF dinamicamente
-    await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')
-    const { jsPDF } = window.jspdf
-
     const rows = getFilteredRows(product)
     const doc  = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' })
 
@@ -554,10 +549,10 @@ async function printBomPdf(product) {
 
       // Barcode Code128
       const codComp = String(row.cod_componente || '').trim()
-      if (codComp && window.JsBarcode) {
+      if (codComp) {
         try {
           const canvas = document.createElement('canvas')
-          window.JsBarcode(canvas, codComp, {
+          JsBarcode(canvas, codComp, {
             format: 'CODE128', width: 1.2, height: 24,
             displayValue: false, margin: 0,
           })
@@ -597,16 +592,5 @@ async function printBomPdf(product) {
   } finally {
     pdfGenerating.value = ''
   }
-}
-
-function loadScript(src) {
-  return new Promise((resolve, reject) => {
-    if (document.querySelector(`script[src="${src}"]`)) { resolve(); return }
-    const s   = document.createElement('script')
-    s.src     = src
-    s.onload  = resolve
-    s.onerror = reject
-    document.head.appendChild(s)
-  })
 }
 </script>

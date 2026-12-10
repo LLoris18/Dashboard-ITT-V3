@@ -247,7 +247,7 @@ async function _ensureOdooSession(uid, password) {
 
 export async function printDDTViaBrowser(uid, password, ddtId) {
   await _ensureOdooSession(uid, password)
-  window.open(`${ODOO_URL}/report/pdf/${REPORT_NAME}/${ddtId}`, '_blank')
+  window.open(`${ODOO_URL}/report/pdf/${REPORT_NAME}/${ddtId}`, '_blank', 'noopener,noreferrer')
 }
 
 // ─── Export XLSX (nativo Odoo) ────────────────────────────────────────────────
