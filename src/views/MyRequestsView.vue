@@ -17,8 +17,8 @@
     <!-- Header -->
     <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div>
-        <h1 class="text-2xl font-bold text-gray-900">Le mie Richieste</h1>
-        <p class="text-gray-500 text-sm mt-1">Storico e stato delle tue richieste al magazzino</p>
+        <h1 class="page-title">Le mie richieste</h1>
+        <p class="page-subtitle">Storico e stato delle tue richieste al magazzino</p>
       </div>
       <button @click="loadRequests" class="btn-secondary text-xs self-start sm:self-auto">
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -131,7 +131,7 @@
 
               <!-- Info consegna -->
               <div class="space-y-2">
-                <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Dettagli Consegna</h3>
+                <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Dettagli consegna</h3>
                 <div class="flex items-center justify-between">
                   <span class="text-xs text-gray-500">Modalità</span>
                   <span v-if="req.delivery_mode"
@@ -168,7 +168,7 @@
 
               <!-- Info lotti -->
               <div class="space-y-2">
-                <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Lotti Richiesti</h3>
+                <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Lotti richiesti</h3>
 
                 <!-- Badge lotti Odoo -->
                 <div v-if="req.lot_names && req.lot_names.length > 0" class="flex flex-wrap gap-1.5">
@@ -261,7 +261,7 @@ function showToast(message, type = 'success', duration = 4000) {
 
 // Filtri stato
 const stateFilters = [
-  { key: 'all',      label: 'Tutte',            activeClass: 'bg-[#1A1714] border-[#1A1714] text-white' },
+  { key: 'all',      label: 'Tutte',            activeClass: 'bg-gray-800 border-gray-800 text-white' },
   { key: 'draft',    label: 'In attesa',         activeClass: 'bg-blue-100 border-blue-400 text-blue-800' },
   { key: 'taken',    label: 'Presa in carico',   activeClass: 'bg-yellow-100 border-yellow-400 text-yellow-800' },
   { key: 'preparing',label: 'In preparazione',   activeClass: 'bg-orange-100 border-orange-400 text-orange-800' },
@@ -281,9 +281,9 @@ const stateOrder = { draft: 0, taken: 1, preparing: 2, ready: 3, done: 4 }
 
 // Modalità consegna
 const deliveryModeMeta = {
-  standard: { label: 'Standard', icon: '📦', cls: 'bg-blue-100 text-blue-700'    },
-  priority:  { label: 'Priority', icon: '⚡', cls: 'bg-yellow-100 text-yellow-700' },
-  express:   { label: 'Express',  icon: '🚀', cls: 'bg-red-100 text-red-700'      },
+  standard: { label: 'Standard', icon: '', cls: 'bg-blue-100 text-blue-700'    },
+  priority:  { label: 'Priority', icon: '', cls: 'bg-yellow-100 text-yellow-700' },
+  express:   { label: 'Express',  icon: '', cls: 'bg-red-100 text-red-700'      },
 }
 function deliveryModeLabel(mode) { return deliveryModeMeta[mode]?.label || mode }
 function deliveryModeIcon(mode)  { return deliveryModeMeta[mode]?.icon  || '' }
@@ -346,10 +346,10 @@ async function onSollecita(req) {
   try {
     const { uid, password } = auth.getCredentials()
     await sendSollecito(uid, password, req)
-    showToast(`✅ Sollecito inviato per la richiesta ${req.name}`, 'warning')
+    showToast(`Sollecito inviato per la richiesta ${req.name}`, 'warning')
   } catch (err) {
     console.error('Sollecito error:', err)
-    showToast(`❌ Errore nell'invio del sollecito: ${err.message || 'Riprova'}`, 'error')
+    showToast(`Errore nell'invio del sollecito: ${err.message || 'Riprova'}`, 'error')
   } finally {
     sollecitaLoading[req.id] = false
   }

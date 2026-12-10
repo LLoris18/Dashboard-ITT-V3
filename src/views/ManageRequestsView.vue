@@ -2,8 +2,8 @@
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
     <div class="mb-6 flex items-center justify-between">
       <div>
-        <h1 class="text-2xl font-bold text-gray-900">Gestione Richieste</h1>
-        <p class="text-gray-500 text-sm mt-1">{{ requests.length }} richieste totali</p>
+        <h1 class="page-title">Gestione richieste</h1>
+        <p class="page-subtitle">{{ requests.length }} richieste totali</p>
       </div>
       <button @click="loadRequests" class="btn-secondary text-xs">
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -61,7 +61,7 @@
                 <button v-if="req.state === 'taken'" @click="changeState(req, 'action_start_preparing')"
                   class="btn-secondary !px-2 !py-1 !text-xs">Inizia preparazione</button>
                 <button v-if="req.state === 'preparing'" @click="changeState(req, 'action_mark_done')"
-                  class="btn-success !px-2 !py-1 !text-xs">Segna Spedita</button>
+                  class="btn-success !px-2 !py-1 !text-xs">Segna spedita</button>
                 <button v-if="req.notes" @click="showNotes(req)"
                   class="btn-secondary !px-2 !py-1 !text-xs text-gray-400" title="Vedi note">
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

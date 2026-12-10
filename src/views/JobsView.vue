@@ -332,8 +332,8 @@
             </svg>
           </div>
           <div>
-            <h1 class="text-2xl font-bold text-gray-900">Jobs</h1>
-            <p class="text-sm text-gray-500">Importazione e gestione Job da Excel (import.excel.job.wizard)</p>
+            <h1 class="page-title">Jobs</h1>
+            <p class="page-subtitle">Import dei job da template Excel, azioni massive e associazione ai picking</p>
           </div>
         </div>
 
@@ -590,10 +590,10 @@ async function parseAndImport(file) {
 
     importStep.value = 'Aggiornamento storico...'; await loadBatches()
     importProgress.value = 100
-    showToast(`✅ ${result.imported} righe importate — batch "${result.batch_name}"`)
+    showToast(`${result.imported} righe importate — batch "${result.batch_name}"`)
   } catch (err) {
     importError.value = err.message || 'Errore importazione'
-    showToast('❌ ' + (err.message || 'Errore importazione'), 'error')
+    showToast('' + (err.message || 'Errore importazione'), 'error')
   } finally {
     importing.value = false; importStep.value = ''
     setTimeout(() => { importProgress.value = 0 }, 800)
@@ -643,7 +643,7 @@ async function runAction() {
   try {
     const { uid, password } = auth.getCredentials()
     const result = await runJobAction(uid, password, parseInt(selectedBatch.value.id, 10))
-    showToast('✅ ' + result.message)
+    showToast('' + result.message)
     // Aggiorna batch e righe
     await loadBatches()
     await loadRows(selectedBatch.value.id)
@@ -654,7 +654,7 @@ async function runAction() {
     await loadPicking(parseInt(selectedBatch.value.id, 10))
     view.value = 'picking'
   } catch (err) {
-    showToast('❌ ' + (err.message || 'Errore esecuzione azione'), 'error')
+    showToast('' + (err.message || 'Errore esecuzione azione'), 'error')
   } finally { runningAction.value = false }
 }
 
@@ -672,7 +672,7 @@ async function loadPicking(batchId) {
     pickings.value = result.pickings || []
   } catch (e) {
     console.error(e)
-    showToast('⚠ Picking recuperato ma con errore: ' + e.message, 'error')
+    showToast('Picking recuperato ma con errore: ' + e.message, 'error')
   } finally { loadingPicking.value = false }
 }
 

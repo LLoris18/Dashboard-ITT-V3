@@ -11,8 +11,8 @@
           </svg>
         </div>
         <div>
-          <h1 class="text-2xl font-bold text-gray-900">BOM — Distinte Base</h1>
-          <p class="text-sm text-gray-500">
+          <h1 class="page-title">Distinte base (BOM)</h1>
+          <p class="page-subtitle">
             <template v-if="metaLoading">
               <span class="text-gray-300">Caricamento metadati...</span>
             </template>
@@ -346,7 +346,7 @@ async function processAndImport(file) {
     bomMeta.value = meta.meta
     importProgress.value = 100
 
-    importSuccess.value = `✅ ${result.imported.toLocaleString('it-IT')} righe importate correttamente`
+    importSuccess.value = `${result.imported.toLocaleString('it-IT')} righe importate correttamente`
     clearSearch()
     setTimeout(() => { importSuccess.value = '' }, 5000)
 

@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,81 +6,166 @@
 
 @layer base {
   :root {
-    --bg:        #F4F2ED;
-    --surface:   #FFFFFF;
-    --border:    #E3DFD7;
-    --text:      #1A1714;
-    --text-2:    #6B6460;
-    --text-3:    #A09890;
-    --accent:    #D97706;
-    --accent-h:  #B45309;
-    --sidebar:   #1A1714;
-    --sidebar-h: #252119;
+    --bg:          #F4F6F9;
+    --surface:     #FFFFFF;
+    --surface-2:   #F7F8FA;
+    --border:      #E1E5EB;
+    --border-strong: #CAD0D9;
+    --text:        #101828;
+    --text-2:      #475467;
+    --text-3:      #98A2B3;
+    --accent:      #2553C7;
+    --accent-h:    #1E43A3;
+    --accent-soft: #EEF4FF;
+    --sidebar:     #0B1220;
+    --sidebar-h:   #162033;
+    --topbar-h:    4rem;
   }
+
+  html { font-size: 15px; }
 
   body {
     background-color: var(--bg);
     color: var(--text);
-    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+    font-feature-settings: 'ss01' on;
     @apply antialiased;
   }
 
   .font-mono, code, kbd, pre {
-    font-family: 'JetBrains Mono', 'Courier New', monospace;
+    font-family: 'IBM Plex Mono', Consolas, monospace;
   }
+
+  /* Cifre a larghezza fissa: importi e quantità restano incolonnati */
+  table, .tabular, input[type='number'] {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Intestazioni di tabella: etichette compatte stile gestionale */
+  thead th {
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  ::selection { background: #DCE7FE; }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  input[type='checkbox'] { accent-color: var(--accent); }
+
+  /* Scrollbar sobria */
+  * { scrollbar-width: thin; scrollbar-color: #CAD0D9 transparent; }
 }
 
 @layer components {
 
+  /* ── Intestazione pagina ─────────────────────────────────────────── */
+  .page-title {
+    @apply text-xl font-semibold tracking-tight;
+    color: var(--text);
+  }
+  .page-subtitle {
+    @apply text-sm mt-0.5;
+    color: var(--text-2);
+  }
+
   /* ── Buttons ─────────────────────────────────────────────────────── */
   .btn-primary {
-    @apply inline-flex items-center gap-2 px-4 py-2 text-white text-sm font-semibold
-           rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-sm;
-    background-color: var(--text);
+    @apply inline-flex items-center justify-center gap-2 px-3.5 py-2 text-white text-sm font-medium
+           rounded-md disabled:opacity-50 disabled:cursor-not-allowed transition-colors;
+    background-color: var(--accent);
+    box-shadow: 0 1px 2px rgba(16,24,40,0.08), inset 0 -1px 0 rgba(0,0,0,0.12);
   }
-  .btn-primary:not(:disabled):hover { background-color: #2D2A25; }
+  .btn-primary:not(:disabled):hover { background-color: var(--accent-h); }
 
   .btn-secondary {
-    @apply inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border
-           disabled:opacity-50 disabled:cursor-not-allowed transition-all;
-    color: var(--text-2);
-    border-color: var(--border);
+    @apply inline-flex items-center justify-center gap-2 px-3.5 py-2 text-sm font-medium rounded-md border
+           disabled:opacity-50 disabled:cursor-not-allowed transition-colors;
+    color: var(--text);
+    border-color: var(--border-strong);
     background-color: var(--surface);
+    box-shadow: 0 1px 2px rgba(16,24,40,0.05);
   }
-  .btn-secondary:not(:disabled):hover { background-color: var(--bg); }
+  .btn-secondary:not(:disabled):hover { background-color: var(--surface-2); }
 
   .btn-success {
-    @apply inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700
-           text-white text-sm font-semibold rounded-lg
-           disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-sm;
+    @apply inline-flex items-center justify-center gap-2 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700
+           text-white text-sm font-medium rounded-md
+           disabled:opacity-50 disabled:cursor-not-allowed transition-colors;
+    box-shadow: 0 1px 2px rgba(16,24,40,0.08), inset 0 -1px 0 rgba(0,0,0,0.12);
   }
+
+  .btn-dark {
+    @apply inline-flex items-center justify-center gap-2 px-3.5 py-2 text-white text-sm font-medium
+           rounded-md disabled:opacity-50 disabled:cursor-not-allowed transition-colors;
+    background-color: #1D2939;
+  }
+  .btn-dark:not(:disabled):hover { background-color: #101828; }
 
   /* ── Card ────────────────────────────────────────────────────────── */
   .card {
-    @apply rounded-xl p-6;
+    @apply rounded-lg p-5;
     background-color: var(--surface);
     border: 1px solid var(--border);
-    box-shadow: 0 1px 4px rgba(26,23,20,0.05), 0 1px 2px rgba(26,23,20,0.03);
+    box-shadow: 0 1px 2px rgba(16,24,40,0.04), 0 1px 3px rgba(16,24,40,0.05);
+  }
+
+  /* ── KPI tile ────────────────────────────────────────────────────── */
+  .kpi {
+    @apply rounded-lg px-4 py-3;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+  }
+  .kpi-label {
+    @apply text-2xs font-semibold uppercase tracking-wider;
+    color: var(--text-3);
+  }
+  .kpi-value {
+    @apply text-xl font-semibold tabular-nums mt-0.5;
+    color: var(--text);
   }
 
   /* ── Input ───────────────────────────────────────────────────────── */
   .input-field {
-    @apply w-full px-3 py-2 text-sm rounded-lg transition-all;
+    @apply w-full px-3 py-2 text-sm rounded-md transition-shadow;
     background-color: var(--surface);
-    border: 1px solid var(--border);
+    border: 1px solid var(--border-strong);
     color: var(--text);
+    box-shadow: 0 1px 2px rgba(16,24,40,0.04);
   }
   .input-field::placeholder { color: var(--text-3); }
   .input-field:focus {
     outline: none;
     border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(217,119,6,0.12);
+    box-shadow: 0 0 0 3px rgba(37,83,199,0.14);
+  }
+  .input-field:disabled { background-color: var(--surface-2); color: var(--text-2); }
+
+  .field-label {
+    @apply block text-xs font-medium mb-1;
+    color: var(--text-2);
   }
 
-  /* ── Badges ──────────────────────────────────────────────────────── */
-  .badge-draft     { @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-100    text-sky-800;    }
-  .badge-taken     { @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100  text-amber-800;  }
-  .badge-preparing { @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-orange-100 text-orange-800; }
-  .badge-ready     { @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-violet-100 text-violet-800; }
-  .badge-done      { @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800; }
+  /* ── Badges di stato (picking / pallet) ──────────────────────────── */
+  .badge {
+    @apply inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-xs font-medium ring-1 ring-inset;
+  }
+  .badge-draft     { @apply badge bg-sky-50     text-sky-800     ring-sky-200;     }
+  .badge-taken     { @apply badge bg-amber-50   text-amber-800   ring-amber-200;   }
+  .badge-preparing { @apply badge bg-orange-50  text-orange-800  ring-orange-200;  }
+  .badge-ready     { @apply badge bg-violet-50  text-violet-800  ring-violet-200;  }
+  .badge-done      { @apply badge bg-emerald-50 text-emerald-800 ring-emerald-200; }
+
+  /* ── Tabella dati ────────────────────────────────────────────────── */
+  .data-table { @apply w-full text-sm; }
+  .data-table thead { background-color: var(--surface-2); border-bottom: 1px solid var(--border); }
+  .data-table th { @apply px-4 py-2.5 text-left; color: var(--text-2); }
+  .data-table td { @apply px-4 py-2.5; border-top: 1px solid #EEF0F4; }
+  .data-table tbody tr:hover { background-color: #F9FAFB; }
 }

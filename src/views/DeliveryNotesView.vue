@@ -14,23 +14,23 @@
     <!-- ── Page header ────────────────────────────────────────────────── -->
     <div class="flex flex-wrap items-start justify-between gap-4 mb-6">
       <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl flex items-center justify-center shadow-sm shrink-0" style="background-color:#1A1714;">
-          <svg class="w-4.5 h-4.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:18px;height:18px">
+        <div class="w-9 h-9 rounded-md flex items-center justify-center shrink-0 bg-brand-50 ring-1 ring-inset ring-brand-100">
+          <svg class="text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:18px;height:18px">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
               d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
           </svg>
         </div>
         <div>
-          <h1 class="text-xl font-bold text-slate-900 tracking-tight leading-tight">Bolle Editabili</h1>
-          <p class="text-xs text-slate-400 leading-tight">Documenti interni · ITT Motion Technologies</p>
+          <h1 class="page-title">Bolle editabili</h1>
+          <p class="page-subtitle">Documenti interni · ITT Motion Technologies</p>
         </div>
       </div>
       <button @click="openCreatePanel"
-        class="flex items-center gap-2 px-4 py-2.5 text-white rounded-xl text-sm font-semibold transition-colors shadow-sm shrink-0" style="background-color:#1A1714;" onmouseover="this.style.backgroundColor='#2D2A25'" onmouseout="this.style.backgroundColor='#1A1714'">
+        class="btn-primary shrink-0">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
         </svg>
-        Nuova Bolla
+        Nuova bolla
       </button>
     </div>
 
@@ -155,7 +155,7 @@
             </td>
             <td class="px-4 py-3 text-slate-500 text-xs tabular-nums whitespace-nowrap">{{ formatDate(note.date) }}</td>
             <td class="px-4 py-3">
-              <span class="px-2 py-0.5 rounded text-xs font-mono font-bold tracking-wide" style="background-color:#1A1714;color:#E5E0D8;">
+              <span class="px-2 py-0.5 rounded text-xs font-mono font-bold tracking-wide" style="background-color:#1D2939;color:#E1E5EB;">
                 {{ typeCode(note.type_id) }}
               </span>
             </td>
@@ -198,7 +198,7 @@
             {{ stateLabel(form.state) }}
           </span>
           <h2 class="font-bold text-slate-900 text-base truncate">
-            {{ panelMode === 'create' ? 'Nuova Bolla' : (form.name || 'Bolla') }}
+            {{ panelMode === 'create' ? 'Nuova bolla' : (form.name || 'Bolla') }}
           </h2>
         </div>
         <button @click="tryClosePanel"
@@ -279,7 +279,7 @@
 
               <!-- Rif. Esterno -->
               <div class="sm:col-span-2">
-                <label class="form-label">Riferimento Esterno</label>
+                <label class="form-label">Riferimento esterno</label>
                 <input v-model="form.riferimento_esterno" type="text" :disabled="isReadonly"
                   placeholder="es. 46163" class="form-input font-mono"
                   :class="{ 'form-readonly': isReadonly }"/>
@@ -322,11 +322,11 @@
               <div class="overflow-x-auto">
                 <table class="w-full text-xs">
                   <thead>
-                    <tr style="background-color:#1A1714;color:#C9C4BC;">
+                    <tr style="background-color:#1D2939;color:#CAD0D9;">
                       <th class="px-2 py-2.5 text-center font-semibold w-8 text-slate-500">#</th>
                       <th class="px-2 py-2.5 text-left font-semibold w-24">Cod. Art.</th>
                       <th class="px-2 py-2.5 text-left font-semibold min-w-[160px]">
-                        Descrizione <span class="text-amber-400">*</span>
+                        Descrizione <span class="text-brand-600">*</span>
                       </th>
                       <th class="px-2 py-2.5 text-right font-semibold w-16">SC/PZ</th>
                       <th class="px-2 py-2.5 text-right font-semibold w-16">UM/QTA</th>
@@ -472,7 +472,7 @@
           <!-- Salva Bozza: disponibile in draft o per nuove bolle -->
           <button v-if="!isReadonly && form.state !== 'confirmed'"
             @click="saveDraft" :disabled="saving"
-            class="action-btn text-white" style="background-color:#1A1714;" onmouseover="this.style.backgroundColor='#2D2A25'" onmouseout="this.style.backgroundColor='#1A1714'">
+            class="action-btn text-white bg-brand-600 hover:bg-brand-700">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                 d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/>

@@ -3,8 +3,8 @@
 
     <div class="px-8 py-6 bg-white border-b border-gray-200 flex items-center justify-between">
       <div>
-        <h1 class="text-xl font-semibold text-gray-900">Gestione Richieste</h1>
-        <p class="text-sm text-gray-500 mt-0.5">Tutte le richieste ricevute dalla casa madre</p>
+        <h1 class="page-title">Gestione richieste</h1>
+        <p class="page-subtitle">Tutte le richieste ricevute dalla casa madre</p>
       </div>
       <button @click="loadRequests" :disabled="loading" class="btn-secondary">
         <svg class="w-4 h-4" :class="loading ? 'animate-spin' : ''"
@@ -165,7 +165,7 @@ const filters = [
 const actions = {
   draft:     { action: 'action_take_charge',    label: 'Prendi in carico'  },
   taken:     { action: 'action_start_preparing', label: 'Inizia preparazione' },
-  preparing: { action: 'action_mark_done',       label: 'Segna Spedita'     },
+  preparing: { action: 'action_mark_done',       label: 'Segna spedita'     },
   done:      null,
 }
 const nextAction = (state) => actions[state] || null

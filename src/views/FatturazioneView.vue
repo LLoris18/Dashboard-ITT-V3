@@ -17,28 +17,36 @@
            style="height: calc(100vh - 4rem)">
       <div class="px-4 py-5 border-b border-slate-100">
         <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-lg bg-emerald-100 flex items-center justify-center shrink-0">
-            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div class="w-8 h-8 rounded-md bg-brand-50 ring-1 ring-inset ring-brand-100 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                 d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
             </svg>
           </div>
           <div>
             <p class="font-bold text-slate-900 text-sm leading-tight">Fatturazione</p>
-            <p class="text-xs text-slate-400">Genera · Crea · Visualizza</p>
+            <p class="text-xs text-slate-500">Fatture elettroniche su Odoo</p>
           </div>
         </div>
       </div>
-      <nav class="flex-1 px-3 py-3 space-y-0.5">
-        <button v-for="tab in tabs" :key="tab.key"
-          @click="activeTab = tab.key"
-          :class="['w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition-all',
-            activeTab === tab.key
-              ? 'bg-emerald-600 text-white font-semibold shadow-sm'
-              : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900']">
-          <span class="text-sm shrink-0">{{ tab.icon }}</span>
-          <span class="text-sm leading-tight">{{ tab.label }}</span>
-        </button>
+      <nav class="flex-1 px-3 py-4 space-y-5">
+        <div v-for="group in tabGroups" :key="group.label">
+          <p class="px-3 mb-1.5 text-2xs font-semibold uppercase tracking-wider text-slate-400">{{ group.label }}</p>
+          <div class="space-y-0.5">
+            <button v-for="tab in group.tabs" :key="tab.key"
+              @click="activeTab = tab.key"
+              :class="['w-full flex items-center gap-2.5 px-3 py-2 rounded-md text-left text-sm transition-colors',
+                activeTab === tab.key
+                  ? 'bg-brand-50 text-brand-700 font-medium'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900']">
+              <svg :class="['w-4 h-4 shrink-0', activeTab === tab.key ? 'text-brand-600' : 'text-slate-400']"
+                fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" :d="tab.icon"/>
+              </svg>
+              <span class="leading-tight">{{ tab.label }}</span>
+            </button>
+          </div>
+        </div>
       </nav>
     </aside>
 
@@ -67,7 +75,7 @@
             </p>
             <div @click="$refs.inputSorgente.click()"
               :class="['border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-all',
-                sorgente.file ? 'border-emerald-400 bg-emerald-50' : 'border-gray-300 hover:border-emerald-300 hover:bg-emerald-50/30']">
+                sorgente.file ? 'border-emerald-400 bg-emerald-50' : 'border-gray-300 hover:border-brand-300 hover:bg-brand-50/40']">
               <input ref="inputSorgente" type="file" accept=".xlsx,.xls" class="hidden" @change="onSorgenteChange"/>
               <svg v-if="!sorgente.file" class="w-10 h-10 mx-auto mb-2 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -82,8 +90,8 @@
           </div>
 
           <button @click="generaReport" :disabled="!sorgente.file || sorgente.loading"
-            class="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-xl
-                   bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm
+            class="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-md
+                   bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm
                    transition-all shadow-sm disabled:opacity-40 disabled:cursor-not-allowed">
             <svg v-if="sorgente.loading" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
@@ -93,7 +101,7 @@
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                 d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414A1 1 0 0119 9.414V19a2 2 0 01-2 2z"/>
             </svg>
-            {{ sorgente.loading ? 'Generazione in corso...' : 'Genera Report Excel' }}
+            {{ sorgente.loading ? 'Generazione in corso...' : 'Genera report Excel' }}
           </button>
           <p v-if="sorgente.error" class="text-xs text-red-600">{{ sorgente.error }}</p>
         </div>
@@ -115,7 +123,7 @@
             </div>
             <div v-for="sheet in sorgente.preview" :key="sheet.name"
               class="flex items-center justify-between bg-gray-50 rounded-lg px-3 py-2">
-              <span class="text-sm font-medium text-gray-700">📄 {{ sheet.name }}</span>
+              <span class="text-sm font-medium text-gray-700">{{ sheet.name }}</span>
               <span class="text-xs text-gray-400">{{ sheet.rows }} righe</span>
             </div>
           </div>
@@ -132,7 +140,7 @@
       <div class="flex items-center justify-between mb-5">
         <div>
           <h2 class="text-xl font-bold text-slate-900">Fatture ODA</h2>
-          <p class="text-sm text-slate-500">Script create_invoice_claude_v2 — fatturazione mensile ODA</p>
+          <p class="text-sm text-slate-500">Fatturazione mensile degli ordini di acquisto (ODA)</p>
         </div>
         <button @click="settingsOpen = 'oda'"
           class="flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-sm text-slate-600 font-medium transition-all shadow-sm">
@@ -145,14 +153,14 @@
       </div>
       <div class="space-y-4">
           <div class="card">
-            <h3 class="font-semibold text-gray-800 mb-3">Carica Report Mensile</h3>
+            <h3 class="font-semibold text-gray-800 mb-3">Carica report mensile</h3>
             <p class="text-xs text-gray-500 mb-3">
-              File Excel generato dal Tab "Genera Report" — fogli mensili con colonne ODA, Descrizione, Materiale, Prezzo Unitario, Quantita
+              File Excel prodotto in "Genera report" — fogli mensili con colonne ODA, Descrizione, Materiale, Prezzo Unitario, Quantita
             </p>
 
             <div @click="$refs.inputOda.click()"
               :class="['border-2 border-dashed rounded-xl p-5 text-center cursor-pointer transition-all mb-4',
-                oda.file ? 'border-emerald-400 bg-emerald-50' : 'border-gray-300 hover:border-emerald-300 hover:bg-emerald-50/30']">
+                oda.file ? 'border-emerald-400 bg-emerald-50' : 'border-gray-300 hover:border-brand-300 hover:bg-brand-50/40']">
               <input ref="inputOda" type="file" accept=".xlsx,.xls" class="hidden" @change="onOdaFileChange"/>
               <p class="text-sm font-medium text-gray-700">
                 {{ oda.file ? oda.file.name : 'Clicca per selezionare il file report mensile' }}
@@ -173,17 +181,17 @@
             <div class="flex gap-3">
               <button @click="parseOdaFile" :disabled="!oda.file || oda.parsing"
                 class="flex-1 btn-secondary text-sm disabled:opacity-40">
-                {{ oda.parsing ? 'Analisi...' : '🔍 Analizza file' }}
+                {{ oda.parsing ? 'Analisi...' : 'Analizza file' }}
               </button>
               <button @click="createOdaInvoices" :disabled="!oda.sheets.length || oda.creating"
                 class="flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-xl
-                       bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm
+                       bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm
                        transition-all shadow-sm disabled:opacity-40 disabled:cursor-not-allowed">
                 <svg v-if="oda.creating" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                   <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
                 </svg>
-                {{ oda.creating ? 'Creazione...' : '✅ Crea Fatture su Odoo' }}
+                {{ oda.creating ? 'Creazione...' : 'Crea fatture su Odoo' }}
               </button>
             </div>
           </div>
@@ -219,8 +227,8 @@
       <!-- Header tab -->
       <div class="flex items-center justify-between mb-5">
         <div>
-          <h2 class="text-xl font-bold text-slate-900">Fatture Logistica</h2>
-          <p class="text-sm text-slate-500">Script create_invoice_logistics — fatturazione settimanale</p>
+          <h2 class="text-xl font-bold text-slate-900">Fatture logistica</h2>
+          <p class="text-sm text-slate-500">Fatturazione settimanale dei servizi di logistica</p>
         </div>
         <button @click="settingsOpen = 'logistics'"
           class="flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-sm text-slate-600 font-medium transition-all shadow-sm">
@@ -233,7 +241,7 @@
       </div>
       <div class="space-y-4">
           <div class="card">
-            <h3 class="font-semibold text-gray-800 mb-2">Carica Report Settimanali</h3>
+            <h3 class="font-semibold text-gray-800 mb-2">Carica report settimanali</h3>
             <p class="text-xs text-gray-500 mb-3">
               Uno o più file Excel con foglio <span class="font-mono bg-gray-100 px-1 rounded">RIEPILOGO</span>
               contenente: Voce di Fatturato, Descrizione, Quantità, Importo, Tot
@@ -241,7 +249,7 @@
 
             <div @click="$refs.inputLog.click()"
               :class="['border-2 border-dashed rounded-xl p-5 text-center cursor-pointer transition-all mb-4',
-                log.files.length > 0 ? 'border-emerald-400 bg-emerald-50' : 'border-gray-300 hover:border-emerald-300 hover:bg-emerald-50/30']">
+                log.files.length > 0 ? 'border-emerald-400 bg-emerald-50' : 'border-gray-300 hover:border-brand-300 hover:bg-brand-50/40']">
               <input ref="inputLog" type="file" accept=".xlsx,.xls" class="hidden" multiple @change="onLogFilesChange"/>
               <svg class="w-8 h-8 mx-auto mb-2" :class="log.files.length > 0 ? 'text-emerald-500' : 'text-gray-300'"
                 fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -271,18 +279,18 @@
             <div class="flex gap-3">
               <button @click="parseLogFiles" :disabled="!log.files.length || log.parsing"
                 class="flex-1 btn-secondary text-sm disabled:opacity-40">
-                {{ log.parsing ? 'Analisi...' : '🔍 Analizza file' }}
+                {{ log.parsing ? 'Analisi...' : 'Analizza file' }}
               </button>
               <button @click="createLogInvoices"
                 :disabled="!Object.keys(log.parsed).length || log.creating"
                 class="flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-xl
-                       bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm
+                       bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm
                        transition-all shadow-sm disabled:opacity-40 disabled:cursor-not-allowed">
                 <svg v-if="log.creating" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                   <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
                 </svg>
-                {{ log.creating ? 'Creazione...' : '✅ Crea Fatture su Odoo' }}
+                {{ log.creating ? 'Creazione...' : 'Crea fatture su Odoo' }}
               </button>
             </div>
           </div>
@@ -319,8 +327,8 @@
       <!-- Header tab -->
       <div class="flex items-center justify-between mb-5">
         <div>
-          <h2 class="text-xl font-bold text-slate-900">Fatture Dichiarazione</h2>
-          <p class="text-sm text-slate-500">Script v3 — fatturazione con dichiarazione d'intento</p>
+          <h2 class="text-xl font-bold text-slate-900">Fatture con dichiarazione</h2>
+          <p class="text-sm text-slate-500">Fatturazione ODA in regime di dichiarazione d'intento</p>
         </div>
         <button @click="settingsOpen = 'intent'"
           class="flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-sm text-slate-600 font-medium transition-all shadow-sm">
@@ -333,14 +341,14 @@
       </div>
       <div class="space-y-4">
           <div class="card">
-            <h3 class="font-semibold text-gray-800 mb-2">Carica Report Mensile</h3>
+            <h3 class="font-semibold text-gray-800 mb-2">Carica report mensile</h3>
             <p class="text-xs text-gray-500 mb-3">
               Stesso formato del tab "Fatture ODA" — file Excel con fogli mensili
             </p>
 
             <div @click="$refs.inputIntent.click()"
               :class="['border-2 border-dashed rounded-xl p-5 text-center cursor-pointer transition-all mb-4',
-                intent.file ? 'border-emerald-400 bg-emerald-50' : 'border-gray-300 hover:border-emerald-300 hover:bg-emerald-50/30']">
+                intent.file ? 'border-emerald-400 bg-emerald-50' : 'border-gray-300 hover:border-brand-300 hover:bg-brand-50/40']">
               <input ref="inputIntent" type="file" accept=".xlsx,.xls" class="hidden" @change="onIntentFileChange"/>
               <p class="text-sm font-medium text-gray-700">
                 {{ intent.file ? intent.file.name : 'Clicca per selezionare il file report mensile' }}
@@ -361,17 +369,17 @@
             <div class="flex gap-3">
               <button @click="parseIntentFile" :disabled="!intent.file || intent.parsing"
                 class="flex-1 btn-secondary text-sm disabled:opacity-40">
-                {{ intent.parsing ? 'Analisi...' : '🔍 Analizza file' }}
+                {{ intent.parsing ? 'Analisi...' : 'Analizza file' }}
               </button>
               <button @click="createIntentInvoices" :disabled="!intent.sheets.length || intent.creating"
                 class="flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-xl
-                       bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm
+                       bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm
                        transition-all shadow-sm disabled:opacity-40 disabled:cursor-not-allowed">
                 <svg v-if="intent.creating" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                   <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
                 </svg>
-                {{ intent.creating ? 'Creazione...' : '✅ Crea Fatture su Odoo' }}
+                {{ intent.creating ? 'Creazione...' : 'Crea fatture su Odoo' }}
               </button>
             </div>
           </div>
@@ -393,7 +401,7 @@
                   </span>
                 </div>
                 <div v-if="r.stato === 'OK'" class="flex gap-3 mt-1 text-gray-500">
-                  <span v-if="r.bollo_aggiunto" class="text-amber-600 font-medium">📎 Bollo aggiunto</span>
+                  <span v-if="r.bollo_aggiunto" class="text-amber-600 font-medium">Bollo aggiunto</span>
                   <span v-if="r.totale">Imponibile: {{ formatEuro(r.totale) }}</span>
                 </div>
               </div>
@@ -415,8 +423,8 @@
       <!-- Header tab -->
       <div class="flex items-center justify-between mb-5">
         <div>
-          <h2 class="text-xl font-bold text-slate-900">Logistica + Dichiarazione</h2>
-          <p class="text-sm text-slate-500">Script logistics_v2 — logistica con dichiarazione d'intento</p>
+          <h2 class="text-xl font-bold text-slate-900">Logistica con dichiarazione</h2>
+          <p class="text-sm text-slate-500">Fatturazione logistica in regime di dichiarazione d'intento</p>
         </div>
         <button @click="settingsOpen = 'logistics_intent'"
           class="flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-sm text-slate-600 font-medium transition-all shadow-sm">
@@ -429,7 +437,7 @@
       </div>
       <div class="space-y-4">
           <div class="card">
-            <h3 class="font-semibold text-gray-800 mb-2">Carica Report Settimanali Logistica</h3>
+            <h3 class="font-semibold text-gray-800 mb-2">Carica report settimanali Logistica</h3>
             <p class="text-xs text-gray-500 mb-3">
               Stessa struttura della Logistica standard — foglio
               <span class="font-mono bg-gray-100 px-1 rounded">RIEPILOGO</span>
@@ -442,7 +450,7 @@
               :class="['border-2 border-dashed rounded-xl p-5 text-center cursor-pointer transition-all mb-4',
                 logIntent.files.length > 0
                   ? 'border-emerald-400 bg-emerald-50'
-                  : 'border-gray-300 hover:border-emerald-300 hover:bg-emerald-50/30']">
+                  : 'border-gray-300 hover:border-brand-300 hover:bg-brand-50/40']">
               <input ref="inputLogIntent" type="file" accept=".xlsx,.xls" class="hidden"
                 multiple @change="onLogIntentFilesChange"/>
               <svg class="w-8 h-8 mx-auto mb-2"
@@ -467,7 +475,7 @@
                   <span v-if="logIntent.parsed[f.name]"
                     :class="logIntent.parsed[f.name].error ? 'text-red-500' : 'text-emerald-600'">
                     {{ logIntent.parsed[f.name].error
-                      ? '⚠ ' + logIntent.parsed[f.name].error
+                      ? logIntent.parsed[f.name].error
                       : `✓ ${logIntent.parsed[f.name].realLines} righe · ${logIntent.parsed[f.name].sezioni} sezioni` }}
                   </span>
                   <button @click.stop="removeLogIntentFile(i)" class="text-gray-300 hover:text-red-500">✕</button>
@@ -478,18 +486,18 @@
             <div class="flex gap-3">
               <button @click="parseLogIntentFiles" :disabled="!logIntent.files.length || logIntent.parsing"
                 class="flex-1 btn-secondary text-sm disabled:opacity-40">
-                {{ logIntent.parsing ? 'Analisi...' : '🔍 Analizza file' }}
+                {{ logIntent.parsing ? 'Analisi...' : 'Analizza file' }}
               </button>
               <button @click="createLogIntentInvoices"
                 :disabled="!Object.keys(logIntent.parsed).filter(k => !logIntent.parsed[k].error).length || logIntent.creating"
                 class="flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-xl
-                       bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm
+                       bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm
                        transition-all shadow-sm disabled:opacity-40 disabled:cursor-not-allowed">
                 <svg v-if="logIntent.creating" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                   <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
                 </svg>
-                {{ logIntent.creating ? 'Creazione...' : '✅ Crea Fatture su Odoo' }}
+                {{ logIntent.creating ? 'Creazione...' : 'Crea fatture su Odoo' }}
               </button>
             </div>
           </div>
@@ -515,7 +523,7 @@
                   </span>
                 </div>
                 <div v-if="r.stato === 'OK'" class="flex gap-3 mt-1 text-gray-500">
-                  <span v-if="r.bollo_aggiunto" class="text-amber-600 font-medium">📎 Bollo aggiunto</span>
+                  <span v-if="r.bollo_aggiunto" class="text-amber-600 font-medium">Bollo aggiunto</span>
                   <span v-if="r.totale">Imponibile: {{ formatEuro(r.totale) }}</span>
                 </div>
               </div>
@@ -537,11 +545,11 @@
 
       <div class="flex items-center justify-between mb-5">
         <div>
-          <h2 class="text-xl font-bold text-gray-900">Dichiarazioni d'Intento</h2>
+          <h2 class="text-xl font-bold text-gray-900">Dichiarazioni d'intento</h2>
           <p class="text-sm text-gray-500">Monitoraggio utilizzo delle dichiarazioni d'intento attive</p>
         </div>
         <button @click="loadDeclarations" :disabled="declLoading"
-          class="flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700
+          class="flex items-center gap-2 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700
                  text-white text-sm font-semibold transition-all shadow-sm disabled:opacity-50">
           <svg v-if="declLoading" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
@@ -637,12 +645,12 @@
           <!-- Alert se quasi esaurito -->
           <div v-if="d.percent > 90"
             class="mt-3 bg-red-50 border border-red-200 rounded-lg px-3 py-2 text-xs text-red-700">
-            ⚠️ <strong>Attenzione:</strong> questa dichiarazione è quasi esaurita ({{ d.percent }}%).
+            <strong>Plafond quasi esaurito:</strong> dichiarazione utilizzata al {{ d.percent }}%.
             Residuo disponibile: <strong>{{ formatEuro(d.residual) }}</strong>.
           </div>
           <div v-else-if="d.percent > 70"
             class="mt-3 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 text-xs text-amber-700">
-            ⚡ Dichiarazione utilizzata al {{ d.percent }}%. Residuo: <strong>{{ formatEuro(d.residual) }}</strong>.
+            Dichiarazione utilizzata al {{ d.percent }}%. Residuo: <strong>{{ formatEuro(d.residual) }}</strong>.
           </div>
 
         </div>
@@ -686,8 +694,8 @@
             </select>
           </div>
           <button @click="loadInvoices" :disabled="listLoading"
-            class="flex items-center justify-center gap-2 px-4 py-2 rounded-xl
-                   bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm
+            class="flex items-center justify-center gap-2 px-4 py-2 rounded-md
+                   bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm
                    transition-all shadow-sm disabled:opacity-50">
             <svg v-if="listLoading" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
@@ -717,7 +725,7 @@
         </div>
         <div class="card !p-4 text-center bg-emerald-50 border border-emerald-200">
           <p class="text-xl font-bold text-emerald-700">{{ formatEuro(listTotals.amount_total) }}</p>
-          <p class="text-xs text-emerald-600 mt-1">Totale Fatturato</p>
+          <p class="text-xs text-emerald-600 mt-1">Totale fatturato</p>
         </div>
       </div>
 
@@ -788,7 +796,7 @@
         <div class="flex items-center justify-between mb-6">
           <div class="flex items-center gap-3">
             <button @click="closeInvoice"
-              class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-white text-sm font-semibold transition-all shadow-sm" style="background-color:#1A1714;" onmouseover="this.style.backgroundColor='#2D2A25'" onmouseout="this.style.backgroundColor='#1A1714'">
+              class="btn-primary shrink-0">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/>
               </svg>
@@ -835,9 +843,9 @@
                 </div>
                 <p class="text-gray-600"><span class="font-medium">Cliente:</span> {{ detail.invoice.partner }}</p>
                 <div class="flex gap-4 text-sm text-gray-500 flex-wrap">
-                  <span v-if="detail.invoice.date">📅 Data: <strong>{{ formatDateIt(detail.invoice.date) }}</strong></span>
+                  <span v-if="detail.invoice.date">Data: <strong>{{ formatDateIt(detail.invoice.date) }}</strong></span>
                   <span v-if="detail.invoice.date_due">⏱ Scadenza: <strong>{{ formatDateIt(detail.invoice.date_due) }}</strong></span>
-                  <span v-if="detail.invoice.payment_term">💳 {{ detail.invoice.payment_term }}</span>
+                  <span v-if="detail.invoice.payment_term">{{ detail.invoice.payment_term }}</span>
                   <span v-if="detail.invoice.ref">Rif: <strong>{{ detail.invoice.ref }}</strong></span>
                 </div>
               </div>
@@ -867,7 +875,7 @@
               <!-- Conferma -->
               <button v-if="detail.invoice.state === 'draft'"
                 @click="doAction('post')" :disabled="detail.acting"
-                class="flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700
+                class="flex items-center gap-2 px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-700
                        text-white text-sm font-semibold transition-all disabled:opacity-50">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
@@ -903,7 +911,7 @@
                 @click="detail.editNote = !detail.editNote"
                 class="flex items-center gap-2 px-4 py-2 rounded-lg border border-gray-200
                        bg-white hover:bg-gray-50 text-gray-700 text-sm font-semibold transition-all">
-                ✏️ Modifica Note
+                Modifica note
               </button>
 
               <span v-if="detail.acting" class="flex items-center gap-2 text-sm text-gray-400">
@@ -920,17 +928,17 @@
               <div>
                 <label class="block text-xs font-medium text-gray-600 mb-1">Note / Narrazione</label>
                 <textarea v-model="detail.editVals.narration" rows="3"
-                  class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"/>
+                  class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-400"/>
               </div>
               <div>
                 <label class="block text-xs font-medium text-gray-600 mb-1">Riferimento esterno</label>
                 <input v-model="detail.editVals.ref" type="text"
-                  class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"/>
+                  class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-400"/>
               </div>
               <button @click="saveNote" :disabled="detail.acting"
-                class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold
+                class="px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold
                        transition-all disabled:opacity-50">
-                💾 Salva modifiche
+                Salva modifiche
               </button>
             </div>
           </div>
@@ -938,7 +946,7 @@
           <!-- Righe fattura -->
           <div class="card mb-5">
             <div class="flex items-center justify-between mb-3">
-              <h3 class="font-semibold text-gray-800">Righe Fattura</h3>
+              <h3 class="font-semibold text-gray-800">Righe fattura</h3>
               <button v-if="detail.invoice.state === 'draft'"
                 @click="addLine"
                 class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold
@@ -1016,7 +1024,9 @@
                         </div>
                         <div v-else class="flex items-center gap-1 justify-end opacity-0 group-hover:opacity-100">
                           <button @click="editLine(line)"
-                            class="text-gray-400 hover:text-emerald-600 text-xs">✏️</button>
+                            class="text-gray-400 hover:text-brand-600" title="Modifica riga">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536M9 13l6.232-6.232a2.5 2.5 0 113.536 3.536L12.536 16.5H9V13z"/></svg>
+                          </button>
                           <button @click="deleteLine(line)"
                             class="text-gray-400 hover:text-red-500 text-xs">✕</button>
                         </div>
@@ -1081,10 +1091,10 @@
             </div>
 
             <div v-if="detail.invoice.state !== 'posted'" class="bg-amber-50 border border-amber-200 rounded-lg px-4 py-3 text-sm text-amber-700">
-              ⚠️ La fattura deve essere <strong>confermata</strong> per esportare l'XML FatturaPA.
+              La fattura deve essere <strong>confermata</strong> per esportare l'XML FatturaPA.
             </div>
             <div v-else class="bg-blue-50 border border-blue-200 rounded-lg px-4 py-3 text-sm text-blue-700">
-              💡 Clicca "Esporta XML FatturaPA" per scaricare il file XML da inviare al Sistema di Interscambio (SDI).
+              "Esporta XML FatturaPA" scarica il file XML da inviare al Sistema di Interscambio (SDI).
             </div>
           </div>
 
@@ -1162,7 +1172,7 @@
               <p class="text-slate-600">Ultima: <span class="font-mono font-bold text-slate-900">{{ odaCfg.lastName || '—' }}</span></p>
               <p class="text-slate-600">Prossima: <span class="font-mono font-bold text-emerald-700">FATT/{{ currentYear }}/{{ String(odaCfg.lastNumber + 1).padStart(4,'0') }}/IT</span></p>
             </div>
-            <button @click="loadLastNumber" class="btn-secondary text-xs">🔄 Recupera da Odoo</button>
+            <button @click="loadLastNumber" class="btn-secondary text-xs">Recupera da Odoo</button>
           </div>
         </div>
 
@@ -1195,7 +1205,7 @@
             <div v-if="logCfg.lastNumber !== null" class="text-sm mb-2">
               <p class="text-slate-600">Prossima: <span class="font-mono font-bold text-emerald-700">FATT/{{ currentYear }}/{{ String(logCfg.lastNumber + 1).padStart(4,'0') }}/IT</span></p>
             </div>
-            <button @click="loadLastNumberLog" class="btn-secondary text-xs">🔄 Recupera da Odoo</button>
+            <button @click="loadLastNumberLog" class="btn-secondary text-xs">Recupera da Odoo</button>
           </div>
         </div>
 
@@ -1246,7 +1256,7 @@
             </div>
           </div>
           <div class="border-t border-slate-100 pt-4">
-            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">Bollo Virtuale</p>
+            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">Bollo virtuale</p>
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs font-medium text-slate-500 mb-1">Product Template ID</label>
@@ -1276,7 +1286,7 @@
             <div v-if="odaCfg.lastNumber !== null" class="text-sm mb-2">
               <p class="text-slate-600">Prossima: <span class="font-mono font-bold text-emerald-700">FATT/{{ currentYear }}/{{ String(odaCfg.lastNumber + 1).padStart(4,'0') }}/IT</span></p>
             </div>
-            <button @click="loadLastNumber" class="btn-secondary text-xs">🔄 Recupera da Odoo</button>
+            <button @click="loadLastNumber" class="btn-secondary text-xs">Recupera da Odoo</button>
           </div>
         </div>
 
@@ -1326,7 +1336,7 @@
             </div>
           </div>
           <div class="border-t border-slate-100 pt-4">
-            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">Bollo Virtuale</p>
+            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">Bollo virtuale</p>
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs font-medium text-slate-500 mb-1">Product Template ID</label>
@@ -1351,7 +1361,7 @@
             <div v-if="odaCfg.lastNumber !== null" class="text-sm mb-2">
               <p class="text-slate-600">Prossima: <span class="font-mono font-bold text-emerald-700">FATT/{{ currentYear }}/{{ String(odaCfg.lastNumber + 1).padStart(4,'0') }}/IT</span></p>
             </div>
-            <button @click="loadLastNumber" class="btn-secondary text-xs">🔄 Recupera da Odoo</button>
+            <button @click="loadLastNumber" class="btn-secondary text-xs">Recupera da Odoo</button>
           </div>
         </div>
 
@@ -1393,15 +1403,25 @@ function showToast(msg, type = 'success') {
 const settingsOpen = ref('')
 
 // ---- Tab ----
+const TAB_ICONS = {
+  report:  'M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414A1 1 0 0119 9.414V19a2 2 0 01-2 2z',
+  invoice: 'M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z',
+  intent:  'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z',
+  truck:   'M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0',
+  gauge:   'M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z',
+  list:    'M4 6h16M4 10h16M4 14h16M4 18h16',
+}
 const tabs = [
-  { key: 'genera',           icon: '⚙️',  label: 'Genera Report' },
-  { key: 'oda',              icon: '📦',  label: 'Fatture ODA' },
-  { key: 'intent',           icon: '📑',  label: 'Fatture Dichiarazione' },
-  { key: 'logistics',        icon: '🚛',  label: 'Fatture Logistica' },
-  { key: 'logistics_intent', icon: '🚛📑', label: 'Logistica + Dichiarazione' },
-  { key: 'declarations',     icon: '📊',  label: "Dichiarazioni d'Intento" },
-  { key: 'lista',            icon: '🗂️',  label: 'Visualizza Fatture' },
+  { key: 'genera',           group: 'Preparazione',  icon: TAB_ICONS.report,  label: 'Genera report' },
+  { key: 'oda',              group: 'Emissione',     icon: TAB_ICONS.invoice, label: 'Fatture ODA' },
+  { key: 'intent',           group: 'Emissione',     icon: TAB_ICONS.intent,  label: 'Fatture con dichiarazione' },
+  { key: 'logistics',        group: 'Emissione',     icon: TAB_ICONS.truck,   label: 'Fatture logistica' },
+  { key: 'logistics_intent', group: 'Emissione',     icon: TAB_ICONS.truck,   label: 'Logistica con dichiarazione' },
+  { key: 'declarations',     group: 'Consultazione', icon: TAB_ICONS.gauge,   label: "Dichiarazioni d'intento" },
+  { key: 'lista',            group: 'Consultazione', icon: TAB_ICONS.list,    label: 'Elenco fatture' },
 ]
+const tabGroups = ['Preparazione', 'Emissione', 'Consultazione']
+  .map(label => ({ label, tabs: tabs.filter(t => t.group === label) }))
 const activeTab = ref('genera')
 
 // =============================================================
@@ -1508,11 +1528,11 @@ async function generaReport() {
     // Download
     const today = new Date().toISOString().slice(0, 10).replace(/-/g, '')
     XLSX.writeFile(wbOut, `fatturazione_${today}.xlsx`)
-    showToast(`✅ Report generato: ${preview.length} fogli mensili`)
+    showToast(`Report generato: ${preview.length} fogli mensili`)
 
   } catch (err) {
     sorgente.error = err.message || 'Errore durante la generazione'
-    showToast('❌ ' + sorgente.error, 'error')
+    showToast('' + sorgente.error, 'error')
   } finally { sorgente.loading = false }
 }
 
@@ -1534,8 +1554,8 @@ async function loadLastNumber() {
     odaCfg.lastNumber = r.last_number
     odaCfg.lastName   = r.last_name
     logCfg.lastNumber = r.last_number
-    showToast(`📌 Ultima fattura: ${r.last_name || 'nessuna'}`)
-  } catch (e) { showToast('❌ ' + e.message, 'error') }
+    showToast(`Ultima fattura: ${r.last_name || 'nessuna'}`)
+  } catch (e) { showToast('' + e.message, 'error') }
 }
 async function loadLastNumberLog() { return loadLastNumber() }
 
@@ -1571,8 +1591,8 @@ async function parseOdaFile() {
 
       oda.sheets.push({ name: sheetName, rows: rows.length, prefissi: prefFiltrati, data: rows })
     }
-    showToast(`✅ Analisi completata: ${oda.sheets.length} fogli`)
-  } catch (e) { showToast('❌ ' + e.message, 'error') }
+    showToast(`Analisi completata: ${oda.sheets.length} fogli`)
+  } catch (e) { showToast('' + e.message, 'error') }
   finally { oda.parsing = false }
 }
 
@@ -1619,14 +1639,14 @@ async function createOdaInvoices() {
       }
     }
 
-    if (!invoicesData.length) { showToast('⚠️ Nessuna fattura da creare', 'warning'); return }
+    if (!invoicesData.length) { showToast('Nessuna fattura da creare', 'warning'); return }
 
     const results = await createInvoicesOda(uid, password, invoicesData)
     oda.results = results
     odaCfg.lastNumber = nextNum - 1
     const ok = results.filter(r => r.stato === 'OK').length
-    showToast(`✅ ${ok} fatture create su ${results.length}`)
-  } catch (e) { showToast('❌ ' + e.message, 'error') }
+    showToast(`${ok} fatture create su ${results.length}`)
+  } catch (e) { showToast('' + e.message, 'error') }
   finally { oda.creating = false }
 }
 
@@ -1717,7 +1737,7 @@ async function parseLogFiles() {
   }
   log.parsing = false
   const ok = Object.values(log.parsed).filter(v => !v.error).length
-  showToast(`✅ Analisi: ${ok}/${log.files.length} file validi`)
+  showToast(`Analisi: ${ok}/${log.files.length} file validi`)
 }
 
 async function createLogInvoices() {
@@ -1744,14 +1764,14 @@ async function createLogInvoices() {
       nextNum++
     }
 
-    if (!invoicesData.length) { showToast('⚠️ Nessuna fattura valida da creare', 'warning'); return }
+    if (!invoicesData.length) { showToast('Nessuna fattura valida da creare', 'warning'); return }
 
     const results = await createInvoicesLogistics(uid, password, invoicesData)
     log.results = results
     logCfg.lastNumber = nextNum - 1
     const ok = results.filter(r => r.stato === 'OK').length
-    showToast(`✅ ${ok} fatture create su ${results.length}`)
-  } catch (e) { showToast('❌ ' + e.message, 'error') }
+    showToast(`${ok} fatture create su ${results.length}`)
+  } catch (e) { showToast('' + e.message, 'error') }
   finally { log.creating = false }
 }
 
@@ -1791,7 +1811,7 @@ async function loadInvoices() {
     invoices.value  = result.invoices || []
     listTotals.value = result.totals  || null
   } catch (e) {
-    showToast('❌ Errore caricamento fatture: ' + e.message, 'error')
+    showToast('Errore caricamento fatture: ' + e.message, 'error')
   } finally { listLoading.value = false }
 }
 
@@ -1835,8 +1855,8 @@ async function parseIntentFile() {
       const prefFiltrati = prefissi.length ? prefInFoglio.filter(p => prefissi.includes(p)) : prefInFoglio
       intent.sheets.push({ name: sheetName, rows: rows.length, prefissi: prefFiltrati, data: rows })
     }
-    showToast(`✅ ${intent.sheets.length} fogli analizzati`)
-  } catch (e) { showToast('❌ ' + e.message, 'error') }
+    showToast(`${intent.sheets.length} fogli analizzati`)
+  } catch (e) { showToast('' + e.message, 'error') }
   finally { intent.parsing = false }
 }
 
@@ -1871,7 +1891,7 @@ async function createIntentInvoices() {
       }
     }
 
-    if (!invoicesData.length) { showToast('⚠️ Nessuna fattura da creare', 'warning'); return }
+    if (!invoicesData.length) { showToast('Nessuna fattura da creare', 'warning'); return }
 
     const cfg = {
       partner_id:          intentCfg.partner_id,
@@ -1893,8 +1913,8 @@ async function createIntentInvoices() {
     odaCfg.lastNumber = nextNum - 1
     const ok = results.filter(r => r.stato === 'OK').length
     const bollate = results.filter(r => r.bollo_aggiunto).length
-    showToast(`✅ ${ok} fatture create${bollate ? ` (${bollate} con bollo)` : ''}`)
-  } catch (e) { showToast('❌ ' + e.message, 'error') }
+    showToast(`${ok} fatture create${bollate ? ` (${bollate} con bollo)` : ''}`)
+  } catch (e) { showToast('' + e.message, 'error') }
   finally { intent.creating = false }
 }
 
@@ -1909,7 +1929,7 @@ async function loadDeclarations() {
   try {
     const { uid, password } = auth.getCredentials()
     declarations.value = await fetchDeclarations(uid, password)
-  } catch (e) { showToast('❌ ' + e.message, 'error') }
+  } catch (e) { showToast('' + e.message, 'error') }
   finally { declLoading.value = false }
 }
 
@@ -2021,7 +2041,7 @@ async function parseLogIntentFiles() {
   }
   logIntent.parsing = false
   const ok = Object.values(logIntent.parsed).filter(v => !v.error).length
-  showToast(`✅ Analisi: ${ok}/${logIntent.files.length} file validi`)
+  showToast(`Analisi: ${ok}/${logIntent.files.length} file validi`)
 }
 
 async function createLogIntentInvoices() {
@@ -2042,7 +2062,7 @@ async function createLogIntentInvoices() {
       nextNum++
     }
 
-    if (!invoicesData.length) { showToast('⚠️ Nessuna fattura valida', 'warning'); return }
+    if (!invoicesData.length) { showToast('Nessuna fattura valida', 'warning'); return }
 
     const cfg = {
       partner_id:         logIntentCfg.partner_id,
@@ -2064,8 +2084,8 @@ async function createLogIntentInvoices() {
     odaCfg.lastNumber = nextNum - 1
     const ok = results.filter(r => r.stato === 'OK').length
     const bollate = results.filter(r => r.bollo_aggiunto).length
-    showToast(`✅ ${ok} fatture create${bollate ? ` (${bollate} con bollo)` : ''}`)
-  } catch (e) { showToast('❌ ' + e.message, 'error') }
+    showToast(`${ok} fatture create${bollate ? ` (${bollate} con bollo)` : ''}`)
+  } catch (e) { showToast('' + e.message, 'error') }
   finally { logIntent.creating = false }
 }
 
@@ -2091,7 +2111,7 @@ async function openInvoice(inv) {
     const data = await fetchInvoiceDetail(uid, password, inv.id)
     detail.invoice = { ...data }
     detail.editVals = { narration: data.narration || '', ref: data.ref || '' }
-  } catch (e) { showToast('❌ ' + e.message, 'error') }
+  } catch (e) { showToast('' + e.message, 'error') }
   finally { detail.loading = false }
 }
 
@@ -2108,11 +2128,11 @@ async function doAction(action) {
   try {
     const { uid, password } = auth.getCredentials()
     const result = await invoiceAction(uid, password, detail.invoice.id, action)
-    showToast(`✅ ${result.message}`)
+    showToast(`${result.message}`)
     // Ricarica dettaglio
     const data = await fetchInvoiceDetail(uid, password, detail.invoice.id)
     detail.invoice = { ...data }
-  } catch (e) { showToast('❌ ' + e.message, 'error') }
+  } catch (e) { showToast('' + e.message, 'error') }
   finally { detail.acting = false }
 }
 
@@ -2128,8 +2148,8 @@ async function saveNote() {
     detail.invoice.narration = detail.editVals.narration
     detail.invoice.ref       = detail.editVals.ref
     detail.editNote = false
-    showToast('✅ Note aggiornate')
-  } catch (e) { showToast('❌ ' + e.message, 'error') }
+    showToast('Note aggiornate')
+  } catch (e) { showToast('' + e.message, 'error') }
   finally { detail.acting = false }
 }
 
@@ -2160,8 +2180,8 @@ async function saveLine(line) {
     // Ricarica per avere subtotali aggiornati
     const data = await fetchInvoiceDetail(uid, password, detail.invoice.id)
     detail.invoice = { ...data }
-    showToast('✅ Riga salvata')
-  } catch (e) { showToast('❌ ' + e.message, 'error') }
+    showToast('Riga salvata')
+  } catch (e) { showToast('' + e.message, 'error') }
 }
 
 async function deleteLine(line) {
@@ -2176,8 +2196,8 @@ async function deleteLine(line) {
     await updateInvoiceLines(uid, password, detail.invoice.id, [{ op: 'delete', line_id: line.id }])
     const data = await fetchInvoiceDetail(uid, password, detail.invoice.id)
     detail.invoice = { ...data }
-    showToast('✅ Riga eliminata')
-  } catch (e) { showToast('❌ ' + e.message, 'error') }
+    showToast('Riga eliminata')
+  } catch (e) { showToast('' + e.message, 'error') }
 }
 
 function addLine() {
@@ -2207,8 +2227,8 @@ async function exportXml() {
     a.download  = result.filename || `${detail.invoice.name.replace(/\//g, '_')}.xml`
     a.click()
     URL.revokeObjectURL(url)
-    showToast(`✅ XML scaricato: ${result.filename}`)
-  } catch (e) { showToast('❌ ' + e.message, 'error') }
+    showToast(`XML scaricato: ${result.filename}`)
+  } catch (e) { showToast('' + e.message, 'error') }
   finally { detail.exportingXml = false }
 }
 
@@ -2247,7 +2267,7 @@ function formatFileSize(bytes) {
 
 <style scoped>
 .input-field {
-  @apply w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent bg-white;
+  @apply w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent bg-white;
 }
 .toast-enter-active, .toast-leave-active { transition: all 0.3s ease; }
 .toast-enter-from, .toast-leave-to { opacity: 0; transform: translateX(1rem); }

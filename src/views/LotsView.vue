@@ -4,8 +4,8 @@
     <!-- Header -->
     <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <div>
-        <h1 class="text-2xl font-bold text-gray-900">Lotti — Magazzino CDP</h1>
-        <p class="text-gray-500 text-sm mt-1">
+        <h1 class="page-title">Lotti magazzino CDP</h1>
+        <p class="page-subtitle">
           {{ filteredLots.length }} lotti disponibili
           <span v-if="selectedLotIds.size > 0" class="ml-2 text-blue-600 font-medium">
             · {{ selectedLotIds.size }} selezionati
@@ -20,7 +20,7 @@
           </button>
           <button @click="viewMode = 'grouped'" :class="['px-3 py-1.5 text-xs rounded-md transition-colors',
             viewMode === 'grouped' ? 'bg-white shadow text-gray-900' : 'text-gray-500 hover:text-gray-700']">
-            Per Prodotto
+            Per prodotto
           </button>
         </div>
         <button @click="openRequestModal" class="btn-primary">
@@ -28,7 +28,7 @@
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
               d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2"/>
           </svg>
-          Effettua Richiesta
+          Effettua richiesta
           <span v-if="selectedLotIds.size > 0" class="bg-blue-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
             {{ selectedLotIds.size }}
           </span>
@@ -81,7 +81,7 @@
                 <input type="checkbox" :checked="allVisibleSelected" @change="toggleSelectAll"
                   class="rounded border-gray-300 text-blue-600" />
               </th>
-              <th class="px-4 py-3 text-left font-medium text-gray-600">Numero Lotto</th>
+              <th class="px-4 py-3 text-left font-medium text-gray-600">Numero lotto</th>
               <th class="px-4 py-3 text-left font-medium text-gray-600">Prodotto</th>
               <th class="px-4 py-3 text-left font-medium text-gray-600">Ubicazione</th>
               <th class="px-4 py-3 text-right font-medium text-gray-600">Qtà Disp.</th>
@@ -194,7 +194,7 @@
       <div v-if="showModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg">
           <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200">
-            <h2 class="text-lg font-bold text-gray-900">Effettua Richiesta al Magazzino</h2>
+            <h2 class="text-lg font-bold text-gray-900">Effettua richiesta al magazzino</h2>
             <button @click="showModal = false" class="text-gray-400 hover:text-gray-600">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
@@ -211,10 +211,10 @@
                   <!-- Tooltip -->
                   <div v-if="mode.hint" class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-20
                     hidden group-hover:block pointer-events-none
-                    text-white text-xs rounded-lg px-3 py-2 w-44 text-center shadow-xl" style="background-color:#1A1714;">
+                    text-white text-xs rounded-lg px-3 py-2 w-44 text-center shadow-xl" style="background-color:#1D2939;">
                     <span class="font-semibold block mb-0.5">{{ mode.label }}</span>
                     {{ mode.hint }}
-                    <div class="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent" style="border-top-color:#1A1714;"/>
+                    <div class="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent" style="border-top-color:#1D2939;"/>
                   </div>
                   <button
                     type="button"
@@ -225,7 +225,7 @@
                         ? mode.activeClass
                         : 'border-gray-200 bg-white hover:border-gray-300'
                     ]">
-                    <span class="text-lg">{{ mode.icon }}</span>
+                    <span :class="['w-2 h-2 rounded-full', mode.dot]"></span>
                     <span class="text-xs font-semibold" :class="deliveryMode === mode.key ? '' : 'text-gray-700'">
                       {{ mode.label }}
                     </span>
@@ -320,7 +320,7 @@
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
               </svg>
-              {{ submitting ? 'Invio...' : 'Invia Richiesta' }}
+              {{ submitting ? 'Invio...' : 'Invia richiesta' }}
             </button>
           </div>
         </div>
@@ -376,21 +376,21 @@ const deliveryModes = computed(() => [
   {
     key: 'standard',
     label: 'Standard',
-    icon: '📦',
+    dot: 'bg-brand-500',
     hint: shippingTimes.value.standard,
     activeClass: 'border-blue-500 bg-blue-50 text-blue-700',
   },
   {
     key: 'priority',
     label: 'Priority',
-    icon: '⚡',
+    dot: 'bg-amber-500',
     hint: shippingTimes.value.priority,
     activeClass: 'border-yellow-500 bg-yellow-50 text-yellow-700',
   },
   {
     key: 'express',
     label: 'Express',
-    icon: '🚀',
+    dot: 'bg-red-500',
     hint: shippingTimes.value.express,
     activeClass: 'border-red-500 bg-red-50 text-red-700',
   },

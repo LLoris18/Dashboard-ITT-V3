@@ -22,8 +22,8 @@
           </svg>
         </div>
         <div>
-          <h1 class="text-2xl font-bold text-gray-900">Rientro Supporti</h1>
-          <p class="text-sm text-gray-500">Importazione e gestione Rientro Supporti da Excel (ddt.itt.rientro)</p>
+          <h1 class="page-title">Rientro supporti</h1>
+          <p class="page-subtitle">Import e gestione dei rientri supporti da Excel</p>
         </div>
       </div>
       <div class="shrink-0 space-y-1">
@@ -330,10 +330,10 @@ async function parseAndImport(file) {
 
     importStep.value = 'Aggiornamento...'; await loadBatches()
     importProgress.value = 100
-    showToast(`✅ ${result.imported} righe importate — batch "${result.batch_name}"`)
+    showToast(`${result.imported} righe importate — batch "${result.batch_name}"`)
   } catch (err) {
     importError.value = err.message || 'Errore importazione'
-    showToast('❌ ' + (err.message || 'Errore importazione'), 'error')
+    showToast('' + (err.message || 'Errore importazione'), 'error')
   } finally {
     importing.value = false; importStep.value = ''
     setTimeout(() => { importProgress.value = 0 }, 800)

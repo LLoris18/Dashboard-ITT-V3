@@ -69,15 +69,15 @@
     <!-- ── Page header ────────────────────────────────────────────────── -->
     <div class="flex flex-wrap items-start justify-between gap-4 mb-6">
       <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl flex items-center justify-center shadow-sm shrink-0" style="background-color:#1A1714;">
-          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:18px;height:18px" class="text-amber-400">
+        <div class="w-9 h-9 rounded-md flex items-center justify-center shrink-0 bg-brand-50 ring-1 ring-inset ring-brand-100">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:18px;height:18px" class="text-brand-600">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
               d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 10V7"/>
           </svg>
         </div>
         <div>
-          <h1 class="text-xl font-bold text-slate-900 tracking-tight leading-tight">CLF Produzione</h1>
-          <p class="text-xs text-slate-400 leading-tight">Pallet CDP · ciclo produzione → bollettazione</p>
+          <h1 class="page-title">CLF Produzione</h1>
+          <p class="page-subtitle">Pallet CDP, dalla produzione alla bollettazione</p>
         </div>
       </div>
       <div class="flex items-center gap-2">
@@ -89,7 +89,7 @@
           Auto {{ autoRefresh ? 'ON' : 'OFF' }}
         </button>
         <button @click="loadAll" :disabled="loading"
-          class="flex items-center gap-1.5 px-3 py-2 text-white rounded-lg text-xs font-semibold transition-colors disabled:opacity-50" style="background-color:#1A1714;" onmouseover="this.style.backgroundColor='#2D2A25'" onmouseout="this.style.backgroundColor='#1A1714'">
+          class="btn-primary shrink-0">
           <svg :class="['w-3.5 h-3.5', loading ? 'animate-spin' : '']" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
               d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
@@ -178,7 +178,7 @@
     ═══════════════════════════════════════════════════════════════════ -->
     <template v-if="activeTab === 'daBollettare'">
 
-      <!-- Banner risultato Prepara Spedizione -->
+      <!-- Banner risultato Prepara spedizione -->
       <Transition name="banner">
         <div v-if="spedizioneResult"
           class="mb-4 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3 flex flex-wrap items-center gap-3">
@@ -213,7 +213,7 @@
       <!-- Action bar selezione -->
       <Transition name="slide-down">
         <div v-if="selectedIds.length > 0 && !spedizioneResult"
-          class="mb-4 rounded-xl px-4 py-3 flex flex-wrap items-center gap-3" style="background-color:#1A1714;">
+          class="mb-4 rounded-xl px-4 py-3 flex flex-wrap items-center gap-3" style="background-color:#1D2939;">
           <div class="flex items-center gap-2 flex-1 min-w-0">
             <div class="w-5 h-5 bg-amber-400 rounded flex items-center justify-center shrink-0">
               <span class="text-xs font-black text-slate-900">{{ selectedIds.length }}</span>
@@ -235,7 +235,7 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                   d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0"/>
               </svg>
-              {{ actionLoading ? 'Elaborazione…' : 'Prepara Spedizione' }}
+              {{ actionLoading ? 'Elaborazione…' : 'Prepara spedizione' }}
             </button>
           </div>
         </div>
@@ -278,7 +278,7 @@
                 <th class="th">Lotto</th>
                 <th class="th text-right">Qtà</th>
                 <th class="th">UdM</th>
-                <th class="th">Data Produzione</th>
+                <th class="th">Data produzione</th>
                 <th class="th text-center">Gg</th>
                 <th class="th">OdL</th>
                 <th class="th">Note</th>
@@ -392,8 +392,8 @@
                 <th class="th">Lotto</th>
                 <th class="th text-right">Qtà</th>
                 <th class="th">UdM</th>
-                <th class="th">Data Produzione</th>
-                <th class="th">Data Bollettazione</th>
+                <th class="th">Data produzione</th>
+                <th class="th">Data bollettazione</th>
                 <th class="th">DDT / Picking</th>
                 <th class="th">Note</th>
               </tr>
@@ -525,15 +525,15 @@ const tabs = [
 ]
 
 const filtersDaBollettare = computed(() => [
-  { id: 'tutti',   label: 'Tutti',          activeClass: 'bg-[#1A1714] border-[#1A1714] text-white',  count: pallets.value.length },
+  { id: 'tutti',   label: 'Tutti',          activeClass: 'bg-gray-800 border-gray-800 text-white',  count: pallets.value.length },
   { id: 'urgenti', label: 'Urgenti >3gg',   activeClass: 'bg-red-600 border-red-600 text-white',      count: pallets.value.filter(p => p.giorni_attesa > 3).length },
   { id: 'attesa',  label: 'In attesa >1gg', activeClass: 'bg-amber-500 border-amber-500 text-white',  count: pallets.value.filter(p => p.giorni_attesa > 1).length },
 ])
 
 const filtersStorico = [
   { id: 'oggi',  label: 'Bollettati oggi',  activeClass: 'bg-emerald-600 border-emerald-600 text-white' },
-  { id: '7gg',   label: 'Ultimi 7 giorni',  activeClass: 'bg-[#1A1714] border-[#1A1714] text-white' },
-  { id: 'tutti', label: 'Tutti',            activeClass: 'bg-[#1A1714] border-[#1A1714] text-white' },
+  { id: '7gg',   label: 'Ultimi 7 giorni',  activeClass: 'bg-gray-800 border-gray-800 text-white' },
+  { id: 'tutti', label: 'Tutti',            activeClass: 'bg-gray-800 border-gray-800 text-white' },
 ]
 
 // ─── Computed: filtri ─────────────────────────────────────────────────────────
@@ -681,7 +681,7 @@ function toggleSelectAll() {
 
 function clearSelection() { selectedIds.value = [] }
 
-// ─── Azione: Prepara Spedizione ───────────────────────────────────────────────
+// ─── Azione: Prepara spedizione ───────────────────────────────────────────────
 
 async function runPreparaSpedizione() {
   if (!selectedIds.value.length) return

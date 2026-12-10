@@ -11,8 +11,8 @@
           </svg>
         </div>
         <div>
-          <h1 class="text-2xl font-bold text-gray-900">Verifica Giacenze da Excel</h1>
-          <p class="text-sm text-gray-500">Carica un file Excel per verificare la disponibilità dei lotti a magazzino</p>
+          <h1 class="page-title">Verifica giacenze da Excel</h1>
+          <p class="page-subtitle">Carica un file Excel per verificare la disponibilità dei lotti a magazzino</p>
         </div>
       </div>
     </div>
@@ -65,7 +65,7 @@
 
         <!-- Formato atteso -->
         <div class="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3">
-          <p class="text-xs font-semibold text-amber-800 mb-1.5">📋 Formato file richiesto</p>
+          <p class="text-xs font-semibold text-amber-800 mb-1.5">Formato file richiesto</p>
           <ul class="text-xs text-amber-700 space-y-0.5">
             <li>• Prima riga: intestazioni colonne</li>
             <li>• Colonna <strong>Materiale</strong>: codice prodotto (default_code)</li>

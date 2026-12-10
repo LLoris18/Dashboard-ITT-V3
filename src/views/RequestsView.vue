@@ -2,8 +2,8 @@
   <div class="flex flex-col h-full">
 
     <div class="px-8 py-6 bg-white border-b border-gray-200">
-      <h1 class="text-xl font-semibold text-gray-900">Le mie Richieste</h1>
-      <p class="text-sm text-gray-500 mt-0.5">Storico delle richieste effettuate al magazzino</p>
+      <h1 class="page-title">Le mie richieste</h1>
+      <p class="page-subtitle">Storico delle richieste effettuate al magazzino</p>
     </div>
 
     <div class="flex-1 overflow-auto px-8 py-6">

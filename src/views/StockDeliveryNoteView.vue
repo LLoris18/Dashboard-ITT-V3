@@ -5,8 +5,8 @@
     <div class="bg-white border-b border-stone-200 px-4 md:px-6 py-4">
       <div class="flex items-center justify-between gap-4">
         <div>
-          <h1 class="text-lg font-bold text-stone-900 tracking-tight">DDT Spedizione</h1>
-          <p class="text-xs text-stone-500 mt-0.5">stock.delivery.note — Odoo 14</p>
+          <h1 class="page-title">DDT spedizione</h1>
+          <p class="page-subtitle">Documenti di trasporto emessi in Odoo</p>
         </div>
         <!-- Export XLSX -->
         <button @click="runExport" :disabled="exportLoading || listLoading"
@@ -720,7 +720,7 @@ async function loadMeta() {
 
 /**
  * Apre il pannello di creazione DDT pre-compilato con i dati della stock.picking.
- * Chiamato quando si arriva da ClfProduzioneView dopo "Prepara Spedizione".
+ * Chiamato quando si arriva da ClfProduzioneView dopo "Prepara spedizione".
  */
 async function openCreateFromPicking(pickingId) {
   form.value      = EMPTY_FORM()
@@ -970,7 +970,7 @@ watch(filteredList, () => {
 
 select.form-input option {
   background-color: #ffffff;
-  color: #1a1714;
+  color: #1D2939;
 }
 
 .slideover-enter-active,
