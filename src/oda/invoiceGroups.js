@@ -38,11 +38,30 @@ export function groupOdas(odas, mode, manualGroups) {
   for (const oda of valid) {
     if (used.has(oda.number)) continue
     const numbers = merged.find(g => g.includes(oda.number)) ?? [oda.number]
-    const members = valid.filter(o => numbers.includes(o.number))
+    const members = valid.filter(o => numbers.includes(o.number) && !used.has(o.number))
     members.forEach(o => used.add(o.number))
     groups.push(toGroup(members))
   }
   return groups
+}
+
+/** Toglie gli OdA dai gruppi manuali; un gruppo rimasto con uno solo si scioglie. */
+export function dropFromManual(manualGroups, numbers) {
+  return manualGroups
+    .map(g => g.filter(n => !numbers.includes(n)))
+    .filter(g => g.length > 1)
+}
+
+/** Accorpa gli OdA in un nuovo gruppo, togliendoli da quelli precedenti. */
+export function mergeManual(manualGroups, numbers) {
+  return [...dropFromManual(manualGroups, numbers), [...numbers]]
+}
+
+/** Dichiarazione del gruppo: true, false, oppure null se gli OdA non concordano. */
+export function declarationOf(group, byOda) {
+  const withDeclaration = group.odaNumbers.filter(n => byOda[n]).length
+  if (withDeclaration === 0) return false
+  return withDeclaration === group.odaNumbers.length ? true : null
 }
 
 export function buildInvoice(group, { number, year, odaCfg }) {

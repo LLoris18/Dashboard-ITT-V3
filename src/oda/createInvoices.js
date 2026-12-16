@@ -2,7 +2,8 @@ import { buildInvoice, buildIntentCfg } from './invoiceGroups.js'
 
 /**
  * Crea le fatture una alla volta. Il numero avanza solo dopo un esito positivo;
- * se l'esito è incerto (rete, risposta inattesa) si ferma, perché la fattura potrebbe esistere.
+ * se l'esito è incerto (rete, risposta inattesa) si ferma, perché la fattura potrebbe esistere:
+ * in quel caso `lastNumber` è null e va riletto da Odoo.
  */
 export async function createInvoices(jobs, deps) {
   const { year, odaCfg, intentCfg, getLastNumber, createPlain, createIntent, onResult } = deps
@@ -24,7 +25,7 @@ export async function createInvoices(jobs, deps) {
       if (!result?.stato) throw new Error('Risposta di Odoo non riconosciuta')
     } catch (e) {
       onResult(group.key, { status: 'unknown', name, message: e.message })
-      return { lastNumber, stopped: true }
+      return { lastNumber: null, stopped: true }
     }
 
     if (result.stato === 'OK') {

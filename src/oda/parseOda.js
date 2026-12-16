@@ -13,6 +13,8 @@ export function parseItalianNumber(s) {
   return Number(text.replace(/\./g, '').replace(',', '.'))
 }
 
+// mezzo centesimo: ITT può arrotondare per eccesso o per difetto
+const HALF_CENT = 0.005 + 1e-6
 const cents = n => Math.round((n + Number.EPSILON) * 100)
 const euro = n => n.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always' })
 
@@ -86,7 +88,7 @@ function toLine({ position, quantity, text, price }, errors, warnings) {
   if (!(quantity > 0)) errors.push(`${label}: quantità non leggibile`)
   if (!Number.isFinite(unitPrice) || !Number.isFinite(net)) {
     errors.push(`${label}: prezzo non leggibile (o valuta diversa da EUR)`)
-  } else if (quantity > 0 && cents(quantity * unitPrice) !== cents(net)) {
+  } else if (quantity > 0 && Math.abs(quantity * unitPrice - net) > HALF_CENT) {
     errors.push(`${label}: quantità × prezzo fa ${euro(quantity * unitPrice)} €, il documento riporta ${euro(net)} €`)
   } else if (Math.abs(unitPrice * 100 - Math.round(unitPrice * 100)) > 1e-6) {
     warnings.push(`${label}: il prezzo ${String(unitPrice).replace('.', ',')} ha più di due decimali, Odoo potrebbe arrotondarlo`)

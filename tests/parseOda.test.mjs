@@ -89,6 +89,13 @@ test('la base del prezzo si legge dal documento', () => {
   assert.equal(oda.lines[0].unitPrice, 100)
 })
 
+test('mezzo centesimo arrotondato per eccesso o per difetto: accettato', () => {
+  for (const net of ['5,02', '5,01']) {
+    assert.deepEqual(priced({ qty: '0,50', gross: '10.030,00 EUR', net }).errors, [])
+  }
+  assert.equal(priced({ qty: '0,50', gross: '10.030,00 EUR', net: '5,03' }).errors.length, 1)
+})
+
 test('prezzo con più di due decimali: avviso, non errore', () => {
   const oda = priced({ gross: '1.234,00 EUR', net: '1,23' })
   assert.deepEqual(oda.errors, [])

@@ -1,7 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { parseOda } from '../src/oda/parseOda.js'
-import { markDuplicates, groupOdas, buildInvoice, buildIntentCfg } from '../src/oda/invoiceGroups.js'
+import {
+  markDuplicates, groupOdas, mergeManual, dropFromManual, declarationOf, buildInvoice, buildIntentCfg,
+} from '../src/oda/invoiceGroups.js'
 import { NUMBERS, loadPages, fileName } from './helpers.mjs'
 
 const load = (...numbers) => numbers.map(n => parseOda(loadPages(n), fileName(n)))
@@ -36,6 +38,28 @@ test('scelta manuale: gli accorpati insieme, gli altri da soli', () => {
 test('scelta manuale: ignora gli OdA non più caricati', () => {
   const groups = groupOdas(load('4700000002'), 'manual', [['4700000002', '4700000003'], ['4700000004']])
   assert.deepEqual(keys(groups), ['4700000002'])
+})
+
+test('scelta manuale: un OdA non finisce mai in due fatture', () => {
+  const overlapping = [['4700000001', '4700000002'], ['4700000002', '4700000003']]
+  const groups = groupOdas(load('4700000002', '4700000003'), 'manual', overlapping)
+  const numbers = groups.flatMap(g => g.odaNumbers)
+  assert.deepEqual(numbers, ['4700000002', '4700000003'])
+})
+
+test('accorpare di nuovo un OdA lo toglie dal gruppo precedente', () => {
+  assert.deepEqual(mergeManual([['1', '2', '3'], ['4', '5']], ['2', '4']), [['1', '3'], ['2', '4']])
+})
+
+test('rimuovere un OdA scioglie il gruppo rimasto con uno solo', () => {
+  assert.deepEqual(dropFromManual([['1', '2'], ['3', '4', '5']], ['1', '3']), [['4', '5']])
+})
+
+test('dichiarazione del gruppo: sì, no, oppure da confermare se gli OdA non concordano', () => {
+  const [group] = groupOdas(load('4700000002', '4700000003'), 'all', [])
+  assert.equal(declarationOf(group, {}), false)
+  assert.equal(declarationOf(group, { 4700000002: true, 4700000003: true }), true)
+  assert.equal(declarationOf(group, { 4700000002: true }), null)
 })
 
 test('nessun OdA valido: nessun gruppo', () => {

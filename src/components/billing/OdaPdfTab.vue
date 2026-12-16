@@ -51,7 +51,10 @@
         <p class="font-semibold text-orange-800">{{ u.name }} (OdA {{ u.odaNumbers.join(', ') }})</p>
         <p class="text-orange-800 mt-1">Esito incerto: controlla l'elenco fatture prima di riprovare.</p>
         <p class="text-xs text-orange-700 mt-1">{{ u.message }}</p>
-        <button class="btn-secondary text-xs mt-3" :disabled="busy" @click="releaseUncertain(u)">Ho controllato, riprova</button>
+        <div class="flex gap-2 mt-3">
+          <button class="btn-secondary text-xs" :disabled="busy" @click="confirmUncertain(u)">La fattura esiste</button>
+          <button class="btn-secondary text-xs" :disabled="busy" @click="releaseUncertain(u)">Non esiste, riprova</button>
+        </div>
       </div>
 
       <!-- 2. Raggruppamento e anteprima -->
@@ -79,7 +82,8 @@
                 class="text-xs text-brand-600 hover:underline" @click="split(group)">Separa</button>
               <span class="ml-auto font-semibold text-gray-900">{{ euro(group.total) }}</span>
               <label class="flex items-center gap-2 cursor-pointer text-gray-700">
-                <input v-model="declarations[group.key]" type="checkbox"/> Dichiarazione d'intento
+                <input type="checkbox" :checked="group.declaration === true" :indeterminate="group.declaration === null"
+                  @change="setDeclaration(group, $event.target.checked)"/> Dichiarazione d'intento
               </label>
             </div>
             <table class="w-full text-xs">
@@ -106,6 +110,11 @@
                 </tr>
               </tbody>
             </table>
+            <p v-if="group.declaration === null" class="px-4 py-2 text-xs text-orange-700 border-t border-gray-100">
+              Questi OdA avevano scelte diverse sulla dichiarazione d'intento. Come fatturo?
+              <button class="ml-2 font-medium underline" @click="setDeclaration(group, true)">Con dichiarazione</button>
+              <button class="ml-2 font-medium underline" @click="setDeclaration(group, false)">Senza dichiarazione</button>
+            </p>
             <p v-if="failures[group.key]" class="px-4 py-2 text-xs text-red-600 border-t border-gray-100">
               Non creata: {{ failures[group.key] }}
             </p>
@@ -114,7 +123,8 @@
 
         <p class="mt-4 text-xs text-gray-500">Importi IVA esclusa. Con la dichiarazione il bollo viene aggiunto da Odoo quando dovuto.</p>
         <p v-if="hasEmptyDescription" class="mt-2 text-xs text-red-600">Completa le descrizioni vuote prima di creare le fatture.</p>
-        <button class="btn-primary w-full mt-3" :disabled="busy || hasEmptyDescription" @click="create">
+        <p v-if="uncertain.length" class="mt-2 text-xs text-orange-700">Chiarisci prima le fatture con esito incerto: il loro numero potrebbe essere già usato.</p>
+        <button class="btn-primary w-full mt-3" :disabled="!canCreate" @click="create">
           {{ creating ? 'Creazione...' : `Crea ${groups.length} ${groups.length === 1 ? 'fattura' : 'fatture'} su Odoo` }}
         </button>
       </div>
@@ -127,7 +137,7 @@
           <span class="font-mono font-semibold text-green-800">{{ c.name }}</span>
           <span class="text-gray-600 flex-1">OdA {{ c.odaNumbers.join(', ') }}</span>
           <span v-if="c.stamp" class="text-gray-600">con bollo</span>
-          <span class="text-green-700">id={{ c.moveId }}</span>
+          <span class="text-green-700">{{ c.moveId ? `id=${c.moveId}` : 'confermata a mano' }}</span>
         </div>
       </div>
     </div>
@@ -140,7 +150,7 @@ import { useAuthStore } from '@/stores/auth.js'
 import { getInvoiceLastNumber, createInvoicesOda, createInvoicesIntent } from '@/api/odoo-service.js'
 import { readPdfPages } from '@/oda/readPdf.js'
 import { parseOda } from '@/oda/parseOda.js'
-import { markDuplicates, groupOdas } from '@/oda/invoiceGroups.js'
+import { markDuplicates, groupOdas, mergeManual, dropFromManual, declarationOf } from '@/oda/invoiceGroups.js'
 import { createInvoices } from '@/oda/createInvoices.js'
 
 const props = defineProps({
@@ -167,7 +177,7 @@ const odas         = ref([])        // OdA letti, ognuno con un id proprio
 const mode         = ref('single')
 const manualGroups = ref([])        // numeri OdA accorpati a mano
 const selected     = ref([])
-const declarations = reactive({})   // chiave fattura → con dichiarazione
+const declarations = reactive({})   // numero OdA → con dichiarazione
 const failures     = reactive({})   // chiave fattura → errore di Odoo
 const created      = ref([])
 const uncertain    = ref([])
@@ -189,11 +199,15 @@ function statusOf(oda) {
 }
 
 const groups = computed(() =>
-  groupOdas(checkedOdas.value.filter(o => o.status === 'ready'), mode.value, manualGroups.value))
+  groupOdas(checkedOdas.value.filter(o => o.status === 'ready'), mode.value, manualGroups.value)
+    .map(group => ({ ...group, declaration: declarationOf(group, declarations) })))
 const selectedFree = computed(() =>
   groups.value.filter(g => g.odaNumbers.length === 1 && selected.value.includes(g.key)).map(g => g.key))
 const hasEmptyDescription = computed(() =>
   groups.value.some(g => g.lines.some(l => !l.description.trim())))
+const canCreate = computed(() =>
+  groups.value.length > 0 && !busy.value && !hasEmptyDescription.value && !uncertain.value.length &&
+  groups.value.every(g => g.declaration !== null))
 
 const euro = n => Number.isFinite(n)
   ? n.toLocaleString('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 6, useGrouping: 'always' }) : '—'
@@ -218,7 +232,15 @@ async function readOda(file) {
 }
 
 function removeOda(id) {
+  const { number } = odas.value.find(o => o.id === id)
   odas.value = odas.value.filter(o => o.id !== id)
+  if (number && !odas.value.some(o => o.number === number)) {
+    manualGroups.value = dropFromManual(manualGroups.value, [number])
+  }
+}
+
+function setDeclaration(group, value) {
+  for (const n of group.odaNumbers) declarations[n] = value
 }
 
 function setDescription(line, value) {
@@ -227,22 +249,27 @@ function setDescription(line, value) {
 }
 
 function mergeSelected() {
-  manualGroups.value.push([...selectedFree.value])
+  manualGroups.value = mergeManual(manualGroups.value, selectedFree.value)
   selected.value = []
 }
 
 function split(group) {
-  manualGroups.value = manualGroups.value.filter(g => !g.some(n => group.odaNumbers.includes(n)))
+  manualGroups.value = dropFromManual(manualGroups.value, group.odaNumbers)
 }
 
 function releaseUncertain(item) {
   uncertain.value = uncertain.value.filter(u => u !== item)
 }
 
+function confirmUncertain(item) {
+  created.value.push({ name: item.name, odaNumbers: item.odaNumbers })
+  releaseUncertain(item)
+}
+
 async function create() {
-  if (busy.value) return
+  if (!canCreate.value) return
   creating.value = true
-  const jobs = groups.value.map(group => ({ group, withDeclaration: Boolean(declarations[group.key]) }))
+  const jobs = groups.value.map(group => ({ group, withDeclaration: group.declaration }))
   let ok = 0
   let failed = 0
   try {

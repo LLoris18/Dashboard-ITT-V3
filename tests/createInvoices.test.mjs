@@ -52,12 +52,12 @@ test('una fattura rifiutata cede il numero alla successiva', async () => {
   assert.deepEqual(result, { lastNumber: 43, stopped: false })
 })
 
-test('chiamata interrotta: esito incerto e stop', async () => {
+test('chiamata interrotta: esito incerto, stop e ultimo numero non più affidabile', async () => {
   const odoo = fakeOdoo(['ok', new Error('rete')])
   const result = await createInvoices(JOBS, odoo.deps)
   assert.deepEqual(odoo.outcomes['4700000002'], { status: 'unknown', name: 'FATT/2026/0043/IT', message: 'rete' })
   assert.equal(odoo.calls.length, 2)
-  assert.deepEqual(result, { lastNumber: 42, stopped: true })
+  assert.deepEqual(result, { lastNumber: null, stopped: true })
 })
 
 test('risposta incomprensibile: esito incerto e stop', async () => {
