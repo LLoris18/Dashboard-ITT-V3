@@ -14,7 +14,7 @@ export function parseItalianNumber(s) {
 }
 
 const cents = n => Math.round((n + Number.EPSILON) * 100)
-const euro = n => n.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+const euro = n => n.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always' })
 
 function toRows(items) {
   const rows = []

@@ -71,7 +71,7 @@ test('totale del documento che non torna: bloccato', () => {
   replace(pages, i => i.str === '3.000,00 EUR', '3.100,00 EUR')
   const { errors } = parseOda(pages, fileName('4700000001'))
   assert.equal(errors.length, 1)
-  assert.match(errors[0], /totale/i)
+  assert.match(errors[0], /totale.*3\.000,00.*3\.100,00/i)
 })
 
 test('netto di una posizione che non torna: errore con il numero di posizione', () => {

@@ -221,6 +221,12 @@
     </div>
 
     <!-- ===================================================
+         TAB — Fatture da OdA in PDF (v-show: conserva file ed esiti al cambio scheda)
+    =================================================== -->
+    <OdaPdfTab v-show="activeTab === 'oda_pdf'" :oda-cfg="odaCfg" :intent-cfg="intentCfg"
+      @toast="showToast" @numbered="setLastNumber" @settings="settingsOpen = $event"/>
+
+    <!-- ===================================================
          TAB 3 — Fatture Logistica (Script 3: create_invoice_logistics)
     =================================================== -->
     <div v-if="activeTab === 'logistics'">
@@ -1382,6 +1388,7 @@
 import { ref, reactive, computed, onMounted, watch } from 'vue'
 import * as XLSX from 'xlsx'
 import { useAuthStore } from '@/stores/auth.js'
+import OdaPdfTab from '@/components/billing/OdaPdfTab.vue'
 import {
   getInvoiceLastNumber, createInvoicesOda,
   createInvoicesLogistics, fetchInvoices, fetchPartners,
@@ -1415,6 +1422,7 @@ const tabs = [
   { key: 'genera',           group: 'Preparazione',  icon: TAB_ICONS.report,  label: 'Genera report' },
   { key: 'oda',              group: 'Emissione',     icon: TAB_ICONS.invoice, label: 'Fatture ODA' },
   { key: 'intent',           group: 'Emissione',     icon: TAB_ICONS.intent,  label: 'Fatture con dichiarazione' },
+  { key: 'oda_pdf',          group: 'Emissione',     icon: TAB_ICONS.invoice, label: 'Fatture da OdA (PDF)' },
   { key: 'logistics',        group: 'Emissione',     icon: TAB_ICONS.truck,   label: 'Fatture logistica' },
   { key: 'logistics_intent', group: 'Emissione',     icon: TAB_ICONS.truck,   label: 'Logistica con dichiarazione' },
   { key: 'declarations',     group: 'Consultazione', icon: TAB_ICONS.gauge,   label: "Dichiarazioni d'intento" },
@@ -1556,6 +1564,10 @@ async function loadLastNumber() {
     logCfg.lastNumber = r.last_number
     showToast(`Ultima fattura: ${r.last_name || 'nessuna'}`)
   } catch (e) { showToast('' + e.message, 'error') }
+}
+function setLastNumber(n) {
+  odaCfg.lastNumber = n
+  logCfg.lastNumber = n
 }
 async function loadLastNumberLog() { return loadLastNumber() }
 

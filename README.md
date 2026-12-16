@@ -47,7 +47,7 @@ L'interfaccia rispecchia questa separazione tramite un sistema di ruoli granular
 | **Verifica giacenze da Excel** | Upload di un file Excel contenente lotti da verificare, con logica di normalizzazione dei codici (padding zeri) e riverifica dei lotti mancanti. | Manager, Interno |
 | **Jobs** | Import batch di ordini di lavoro da template Excel (`job_template.xlsx`), esecuzione azioni bulk e associazione picking. | Manager, Interno |
 | **BOM** | Import e consultazione delle distinte base per codice finito. | Interno ITT |
-| **Fatturazione** | Generazione delle fatture elettroniche a partire da estratti Excel (ODA / logistica), inclusa la variante con **dichiarazione d'intento**, gestione righe, export XML. | Interno ITT |
+| **Fatturazione** | Generazione delle fatture elettroniche a partire da estratti Excel (ODA / logistica) o dagli **OdA ITT in PDF**, inclusa la variante con **dichiarazione d'intento**, gestione righe, export XML. | Interno ITT |
 
 ---
 
