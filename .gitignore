@@ -48,3 +48,6 @@ desktop.ini
 # Coverage / test
 coverage/
 *.lcov
+
+# Ordini di acquisto ITT (contengono dati personali)
+/OdA/
